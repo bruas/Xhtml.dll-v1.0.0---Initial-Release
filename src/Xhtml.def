@@ -1,0 +1,12 @@
+LIBRARY "Xhtml"
+EXPORTS
+    attach
+    navigate
+    detach
+    resize
+    status
+    geturl
+    goback
+    goforward
+    refresh
+    stop
