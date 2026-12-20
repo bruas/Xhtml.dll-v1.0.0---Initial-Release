@@ -1,0 +1,44 @@
+name: Build Xhtml.dll (32-bit & 64-bit)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Win32
+            output_dir: src/Release
+            artifact_name: Xhtml-dll-32bit
+          - platform: x64
+            output_dir: src/x64/Release
+            artifact_name: Xhtml-dll-64bit
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Setup NuGet
+        uses: NuGet/setup-nuget@v2
+
+      - name: Restore NuGet packages
+        run: nuget restore src/packages.config -PackagesDirectory src/packages
+
+      - name: Build ${{ matrix.platform }} Release
+        run: msbuild src/Xhtml.sln /p:Configuration=Release /p:Platform=${{ matrix.platform }}
+
+      - name: Upload compiled DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.output_dir }}/Xhtml.dll
+          if-no-files-found: error
